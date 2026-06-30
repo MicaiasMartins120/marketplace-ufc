@@ -1,33 +1,63 @@
-# Marketplace Universitário UFC
+# Marketplace UFC
 
-Plataforma web para alunos da UFC venderem, trocarem e anunciarem produtos acadêmicos.
+Marketplace para a comunidade da UFC anunciar, buscar e negociar produtos entre estudantes e servidores.
 
-## Stack
+## Visão geral
 
-- **Framework**: Next.js 16 (App Router)
-- **Banco/Auth/Storage**: Supabase (PostgreSQL + Auth + Storage + RLS)
-- **Validação**: Zod
-- **Linguagem**: TypeScript
+O projeto oferece:
 
----
+- cadastro e login com e-mail institucional `@alu.ufc.br`
+- criação, edição, pausa, ativação, marcação como vendido e remoção de anúncios
+- listagem de produtos com busca e filtros
+- favoritos
+- denúncia de anúncios
+- perfil do usuário
+- área administrativa
+- páginas legais
+- exportação e exclusão de dados do usuário
 
-## Configuração
+## Tecnologias
 
-### 1. Clone e instale as dependências
+- Next.js 16 com App Router
+- React 19
+- TypeScript
+- Supabase para autenticação, banco de dados e storage
+- Zod para validação
+- Vitest para testes
+
+## Estrutura
+
+```text
+src/
+  app/        páginas, rotas e APIs
+  components/ componentes reutilizáveis
+  lib/        integrações, validações e utilitários
+  types/      tipos compartilhados
+supabase/     schema e configuração do banco
+tests/        testes automatizados
+```
+
+## Requisitos
+
+- Node.js 20.9 ou superior
+- Conta e projeto no Supabase
+- Variáveis de ambiente configuradas localmente
+
+## Configuração local
+
+1. Instale as dependências:
 
 ```bash
-git clone <repo>
-cd marketplace-ufc
 npm install
 ```
 
-### 2. Configure as variáveis de ambiente
+2. Crie o arquivo de ambiente:
 
 ```bash
 cp .env.local.example .env.local
 ```
 
-Preencha `.env.local`:
+3. Preencha as variáveis:
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://seu-projeto.supabase.co
@@ -36,147 +66,118 @@ SUPABASE_SERVICE_ROLE_KEY=sua-service-role-key
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
-### 3. Configure o banco de dados
+4. Aplique o schema do banco usando `supabase/schema.sql`.
 
-Acesse o **Supabase SQL Editor** e execute:
+5. Ajuste as URLs do Auth no painel do Supabase:
 
-```
-supabase/schema.sql
-```
+- Site URL: `http://localhost:3000`
+- Redirect URL: `http://localhost:3000/auth/callback`
 
-Isso cria:
-- Tabelas: `users`, `products`, `product_images`, `categories`, `favorites`, `reports`
-- Enums, índices e triggers de `updated_at`
-- Políticas de Row Level Security (RLS)
-- Buckets de Storage: `products` e `avatars`
-
-### 4. Configure o Supabase Auth
-
-No painel do Supabase:
-- **Authentication → URL Configuration → Site URL**: `http://localhost:3000`
-- **Authentication → URL Configuration → Redirect URLs**: adicione `http://localhost:3000/auth/callback`
-
-### 5. Rode o servidor de desenvolvimento
+6. Inicie a aplicação:
 
 ```bash
 npm run dev
 ```
 
-Acesse: `http://localhost:3000`
+Abra `http://localhost:3000`.
 
----
+## Scripts
 
-## Estrutura do projeto
+- `npm run dev` inicia o ambiente de desenvolvimento
+- `npm run build` gera a build de produção
+- `npm run start` executa a aplicação compilada
+- `npm run lint` roda o ESLint
+- `npm run test` executa os testes
+- `npm run test:watch` executa os testes em modo observação
+- `npm run test:coverage` gera cobertura
 
-```
-src/
-├── app/
-│   ├── api/
-│   │   ├── auth/           # register, login, logout, me, reset-password
-│   │   ├── products/       # CRUD + sold/pause/activate/contact
-│   │   ├── users/          # perfil + exportação LGPD
-│   │   ├── favorites/      # salvar/remover/listar
-│   │   ├── reports/        # denúncias
-│   │   ├── categories/     # listagem pública
-│   │   ├── uploads/        # upload de imagens (Supabase Storage)
-│   │   ├── admin/          # usuários, produtos, denúncias, ban
-│   │   └── legal/          # política de privacidade, termos
-│   ├── auth/callback/      # redirect pós-confirmação de email
-│   └── ...                 # páginas (a implementar)
-│
-├── lib/
-│   ├── supabase/
-│   │   ├── client.ts       # cliente browser
-│   │   └── server.ts       # cliente servidor + admin
-│   ├── auth.ts             # helpers de autenticação
-│   ├── api-response.ts     # helpers de resposta HTTP padronizados
-│   └── validations.ts      # schemas Zod
-│
-├── types/index.ts          # tipos TypeScript globais
-└── proxy.ts                # proteção de rotas (JWT + admin)
-```
+## Rotas da interface
 
----
+- `/` página inicial
+- `/products` catálogo de anúncios
+- `/products/[id]` detalhes do anúncio
+- `/register` cadastro
+- `/login` login
+- `/profile` perfil
+- `/create-product` criação de anúncio
+- `/admin` área administrativa
+- `/legal` páginas legais
+- `/legal/privacy-policy` política de privacidade
+- `/legal/terms` termos de uso
+- `/reset-password` redefinição de senha
+- `/auth` tela de autenticação
 
-## Rotas da API
+## API
 
-### Auth
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| POST | `/api/auth/register` | Cadastro (valida @alu.ufc.br) |
-| POST | `/api/auth/login` | Login |
-| POST | `/api/auth/logout` | Logout |
-| GET | `/api/auth/me` | Usuário atual |
-| POST | `/api/auth/reset-password` | Solicitar reset de senha |
+### Autenticação
+
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `POST /api/auth/logout`
+- `GET /api/auth/me`
+- `POST /api/auth/reset-password`
 
 ### Usuários
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| GET | `/api/users/[id]` | Perfil público |
-| PATCH | `/api/users/me` | Editar perfil |
-| DELETE | `/api/users/me` | Excluir conta (LGPD) |
-| GET | `/api/users/me/export` | Exportar dados (LGPD) |
+
+- `GET /api/users/[id]`
+- `PATCH /api/users/me`
+- `DELETE /api/users/me`
+- `GET /api/users/me/export`
 
 ### Produtos
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| GET | `/api/products` | Listar (busca + filtros) |
-| POST | `/api/products` | Criar anúncio |
-| GET | `/api/products/[id]` | Detalhe |
-| PATCH | `/api/products/[id]` | Editar |
-| DELETE | `/api/products/[id]` | Excluir |
-| PATCH | `/api/products/[id]/sold` | Marcar como vendido |
-| PATCH | `/api/products/[id]/pause` | Pausar |
-| PATCH | `/api/products/[id]/activate` | Reativar |
-| GET | `/api/products/[id]/contact` | URL WhatsApp (autenticado) |
+
+- `GET /api/products`
+- `POST /api/products`
+- `GET /api/products/[id]`
+- `PATCH /api/products/[id]`
+- `DELETE /api/products/[id]`
+- `PATCH /api/products/[id]/sold`
+- `PATCH /api/products/[id]/pause`
+- `PATCH /api/products/[id]/activate`
+- `GET /api/products/[id]/contact`
 
 ### Favoritos
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| GET | `/api/favorites` | Listar favoritos |
-| POST | `/api/favorites/[productId]` | Favoritar |
-| DELETE | `/api/favorites/[productId]` | Desfavoritar |
+
+- `GET /api/favorites`
+- `POST /api/favorites/[productId]`
+- `DELETE /api/favorites/[productId]`
 
 ### Outros
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| GET | `/api/categories` | Categorias |
-| POST | `/api/uploads/products` | Upload de imagens |
-| POST | `/api/reports` | Denunciar anúncio |
-| GET | `/api/reports/me` | Minhas denúncias |
-| GET | `/api/legal/privacy-policy` | Política de privacidade |
-| GET | `/api/legal/terms` | Termos de uso |
+
+- `GET /api/categories`
+- `POST /api/uploads/products`
+- `POST /api/reports`
+- `GET /api/reports/me`
+- `GET /api/legal/privacy-policy`
+- `GET /api/legal/terms`
+- `GET /api/docs`
+- `GET /api/docs/openapi.json`
 
 ### Admin
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| GET | `/api/admin/users` | Listar usuários |
-| PATCH | `/api/admin/users/[id]/ban` | Banir usuário |
-| GET | `/api/admin/products` | Listar produtos |
-| DELETE | `/api/admin/products/[id]` | Remover produto |
-| PATCH | `/api/admin/products/[id]` | Banir produto |
-| GET | `/api/admin/reports` | Ver denúncias |
 
----
+- `GET /api/admin/users`
+- `PATCH /api/admin/users/[id]/ban`
+- `GET /api/admin/products`
+- `PATCH /api/admin/products/[id]`
+- `DELETE /api/admin/products/[id]`
+- `GET /api/admin/reports`
 
 ## Segurança
 
-- Validação de email `@alu.ufc.br` no backend (nunca apenas no frontend)
-- JWT via Supabase Auth com cookies httpOnly
-- Row Level Security (RLS) em todas as tabelas
-- WhatsApp nunca exposto em listagens públicas
-- Headers HTTP de segurança (CSP, X-Frame-Options, etc.)
-- Uploads validados por tipo (jpg/png/webp) e tamanho (max 5MB, max 6/produto)
-- Checklist LGPD completo: exportação, exclusão cascata, política de privacidade, termos
+- validação de e-mail institucional no backend
+- cookies `httpOnly` para autenticação
+- RLS nas tabelas do Supabase
+- verificação de upload por tipo e tamanho
+- proteção de rotas no middleware
 
----
+## Testes
 
-## Próximos passos (Frontend)
+```bash
+npm run test
+```
 
-- [ ] Página de listagem `/products` com busca e filtros
-- [ ] Página de detalhe `/products/[id]`
-- [ ] Formulário de cadastro `/register`
-- [ ] Login `/login`
-- [ ] Perfil `/profile`
-- [ ] Criar anúncio `/create-product`
-- [ ] Painel admin `/admin`
+Para cobertura:
+
+```bash
+npm run test:coverage
+```

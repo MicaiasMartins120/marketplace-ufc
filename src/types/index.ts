@@ -1,4 +1,4 @@
-// ─── Enums ────────────────────────────────────────────────────────────────────
+// Enums
 
 export type ProductStatus = "ACTIVE" | "SOLD" | "INACTIVE" | "BANNED";
 
@@ -13,14 +13,14 @@ export type ReportReason =
 export type Campus =
   | "PICI"
   | "BENFICA"
-  | "PORANGABUÇU"
+  | "PORANGABUCU"
   | "RUSSAS"
-  | "QUIXADÁ"
+  | "QUIXADA"
   | "SOBRAL"
-  | "CRATEÚS"
+  | "CRATEUS"
   | "OUTRO";
 
-// ─── User ─────────────────────────────────────────────────────────────────────
+// User
 
 export interface User {
   id: string;
@@ -37,7 +37,7 @@ export interface User {
 
 export type UserPublic = Omit<User, "email" | "whatsapp" | "is_admin">;
 
-// ─── Category ─────────────────────────────────────────────────────────────────
+// Category
 
 export interface Category {
   id: string;
@@ -45,7 +45,7 @@ export interface Category {
   slug: string;
 }
 
-// ─── Product ──────────────────────────────────────────────────────────────────
+// Product
 
 export interface Product {
   id: string;
@@ -62,7 +62,6 @@ export interface Product {
   status: ProductStatus;
   created_at: string;
   updated_at: string;
-  // Joined
   seller?: UserPublic;
   category?: Category;
 }
@@ -74,7 +73,7 @@ export interface ProductImage {
   order: number;
 }
 
-// ─── Favorite ─────────────────────────────────────────────────────────────────
+// Favorite
 
 export interface Favorite {
   id: string;
@@ -84,7 +83,7 @@ export interface Favorite {
   product?: Product;
 }
 
-// ─── Report ───────────────────────────────────────────────────────────────────
+// Report
 
 export interface Report {
   id: string;
@@ -96,7 +95,7 @@ export interface Report {
   product?: Pick<Product, "id" | "title" | "status">;
 }
 
-// ─── API helpers ──────────────────────────────────────────────────────────────
+// API helpers
 
 export interface ApiSuccess<T = unknown> {
   data: T;
@@ -110,7 +109,7 @@ export interface ApiError {
 
 export type ApiResponse<T = unknown> = ApiSuccess<T> | ApiError;
 
-// ─── Query params ─────────────────────────────────────────────────────────────
+// Query params
 
 export interface ProductsQuery {
   q?: string;

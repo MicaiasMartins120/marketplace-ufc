@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { resetPasswordSchema } from "@/lib/validations";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { ok, unprocessable, serverError, formatZodErrors } from "@/lib/api-response";
+import { buildAppUrl } from "@/lib/app-url";
 
 export async function POST(request: NextRequest) {
   try {
@@ -21,11 +22,16 @@ export async function POST(request: NextRequest) {
     }
 
     const supabase = await createClient();
+    const redirectTo = buildAppUrl("/auth/callback?next=/reset-password/confirm", request);
 
-    // Always return ok to avoid email enumeration
-    await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-      redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/reset-password/confirm`,
+    const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+      redirectTo,
     });
+
+    if (error) {
+      console.error("[reset-password] supabase error:", error);
+      return serverError();
+    }
 
     return ok({
       message: "Se o email existir, você receberá as instruções de redefinição.",

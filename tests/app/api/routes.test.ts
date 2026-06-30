@@ -399,6 +399,43 @@ describe("route handlers", () => {
       });
     });
 
+    it("falls back to the request origin when the app url env is missing", async () => {
+      vi.unstubAllEnvs();
+
+      const resetMock = vi.fn().mockResolvedValue({ error: null });
+      createClientMock.mockResolvedValue({
+        auth: { resetPasswordForEmail: resetMock },
+      });
+
+      const response = await resetPassword(
+        makeJsonRequest("http://example.com/api/auth/reset-password", {
+          email: "ana@alu.ufc.br",
+        })
+      );
+
+      expect(response.status).toBe(200);
+      expect(resetMock).toHaveBeenCalledWith("ana@alu.ufc.br", {
+        redirectTo: "http://example.com/auth/callback?next=/reset-password/confirm",
+      });
+    });
+
+    it("returns server error when Supabase reports a failure", async () => {
+      const resetMock = vi.fn().mockResolvedValue({
+        error: { message: "invalid redirect url" },
+      });
+      createClientMock.mockResolvedValue({
+        auth: { resetPasswordForEmail: resetMock },
+      });
+
+      const response = await resetPassword(
+        makeJsonRequest("http://localhost/api/auth/reset-password", {
+          email: "ana@alu.ufc.br",
+        })
+      );
+
+      expect(response.status).toBe(500);
+    });
+
     it("returns validation errors for invalid emails", async () => {
       const response = await resetPassword(
         makeJsonRequest("http://localhost/api/auth/reset-password", {

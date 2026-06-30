@@ -1019,7 +1019,7 @@ Ele é retornado **apenas** via \`GET /api/products/{id}/contact\` para usuário
                       type: "object",
                       properties: {
                         version:    { type: "string", example: "1.0.0" },
-                        updated_at: { type: "string", example: "2025-01-01" },
+                        updated_at: { type: "string", example: "2026-01-01" },
                         sections:   { type: "array", items: { type: "object", properties: { title: { type: "string" }, content: { type: "string" } } } },
                       },
                     },
@@ -1049,7 +1049,7 @@ Ele é retornado **apenas** via \`GET /api/products/{id}/contact\` para usuário
                       type: "object",
                       properties: {
                         version:    { type: "string", example: "1.0.0" },
-                        updated_at: { type: "string", example: "2025-01-01" },
+                        updated_at: { type: "string", example: "2026-01-01" },
                         sections:   { type: "array", items: { type: "object", properties: { title: { type: "string" }, content: { type: "string" } } } },
                       },
                     },

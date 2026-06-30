@@ -2,7 +2,7 @@ import { ok } from "@/lib/api-response";
 
 const TERMS_OF_USE = {
   version: "1.0.0",
-  updated_at: "2025-01-01",
+  updated_at: "2026-01-01",
   sections: [
     {
       title: "1. Elegibilidade",

@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { registerSchema } from "@/lib/validations";
 import { createUserProfile } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { buildAppUrl } from "@/lib/app-url";
 import {
   created,
   badRequest,
@@ -31,13 +32,14 @@ export async function POST(request: NextRequest) {
     const { name, email, password, whatsapp, course, campus } = parsed.data;
 
     const supabase = await createClient();
+    const emailRedirectTo = buildAppUrl("/auth/callback", request);
 
     // Create auth user
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/callback`,
+        emailRedirectTo,
         data: { name },
       },
     });

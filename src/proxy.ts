@@ -2,25 +2,17 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /** Routes that require authentication */
-const PRIVATE_ROUTES = ["/profile", "/create-product", "/favorites"];
+const PRIVATE_ROUTES = ["/profile", "/create-product", "/products", "/favorites"];
 
 /** Routes that require admin role */
 const ADMIN_ROUTES = ["/admin"];
 
 /** API routes that require authentication */
-const PRIVATE_API_PREFIXES = [
-  "/api/users/me",
-  "/api/products",   // POST / PATCH / DELETE — fine-grained check in handler
-  "/api/favorites",
-  "/api/reports",
-  "/api/uploads",
-  "/api/admin",
-];
+const PRIVATE_API_PREFIXES = ["/api/users/me", "/api/favorites", "/api/reports", "/api/uploads", "/api/admin"];
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // ── Build a Supabase client that can read/write cookies ──────────────────
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -32,26 +24,20 @@ export async function proxy(request: NextRequest) {
           return request.cookies.getAll();
         },
         setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value)
-          );
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
           supabaseResponse = NextResponse.next({ request });
-          cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options)
-          );
+          cookiesToSet.forEach(({ name, value, options }) => supabaseResponse.cookies.set(name, value, options));
         },
       },
     }
   );
 
-  // IMPORTANT: always call getUser() to refresh the session
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // ── Auth guard for page routes ────────────────────────────────────────────
-  const isPrivatePage = PRIVATE_ROUTES.some((r) => pathname.startsWith(r));
-  const isAdminPage = ADMIN_ROUTES.some((r) => pathname.startsWith(r));
+  const isPrivatePage = PRIVATE_ROUTES.some((route) => pathname.startsWith(route));
+  const isAdminPage = ADMIN_ROUTES.some((route) => pathname.startsWith(route));
 
   if ((isPrivatePage || isAdminPage) && !user) {
     const loginUrl = request.nextUrl.clone();
@@ -60,27 +46,23 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // ── Auth guard for API routes ─────────────────────────────────────────────
-  const isPrivateApi = PRIVATE_API_PREFIXES.some((p) => pathname.startsWith(p));
+  const isProductWrite = pathname === "/api/products" && request.method !== "GET";
+  const isProductSubroute = pathname.startsWith("/api/products/") && pathname !== "/api/products";
+  const isPrivateApi =
+    isProductWrite || isProductSubroute || PRIVATE_API_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 
   if (isPrivateApi && !user) {
-    return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
+    return NextResponse.json({ error: "Nao autenticado" }, { status: 401 });
   }
 
-  // ── Admin guard (page + API) ──────────────────────────────────────────────
   if (isAdminPage || pathname.startsWith("/api/admin")) {
     if (!user) {
       return pathname.startsWith("/api")
-        ? NextResponse.json({ error: "Não autenticado" }, { status: 401 })
+        ? NextResponse.json({ error: "Nao autenticado" }, { status: 401 })
         : NextResponse.redirect(new URL("/login", request.url));
     }
 
-    // Fetch is_admin from DB
-    const { data: profile } = await supabase
-      .from("users")
-      .select("is_admin")
-      .eq("id", user.id)
-      .single();
+    const { data: profile } = await supabase.from("users").select("is_admin").eq("id", user.id).single();
 
     if (!profile?.is_admin) {
       return pathname.startsWith("/api")
@@ -93,13 +75,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    /*
-     * Match all paths except:
-     * - _next/static, _next/image
-     * - favicon.ico
-     * - public assets
-     */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };

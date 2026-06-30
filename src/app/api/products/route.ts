@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { createProductSchema } from "@/lib/validations";
 import { requireAuth } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
     const limit = Math.min(50, Math.max(1, Number(searchParams.get("limit") ?? 20)));
     const from = (page - 1) * limit;
 
-    const supabase = await createClient();
+    const supabase = await createAdminClient();
 
     let query = supabase
       .from("products")

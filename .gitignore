@@ -22,6 +22,9 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+dev-server*.log
+.playwright-mcp/
+stitch_documentation_based_ui_generator/
 
 # local env files
 .env
